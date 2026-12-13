@@ -50,7 +50,7 @@ on:
       modo:
         description: "diario | semanal | mensual | backfill"
         type: choice
-        options: ["diario", "semanal", "mensual", "backfill"]
+        options: ["diario", "semanal", "mensual", "backfill", "inventario_informes"]
         default: "diario"
       mes:
         description: "Solo backfill: AAAA-MM (Uber/Glovo) o AAAA-Qn (Just Eat). Admite lista separada por comas."
