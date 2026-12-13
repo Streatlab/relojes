@@ -1,0 +1,39 @@
+name: Imprimir · hoja HTML a la Epson (local o casa)
+
+# 11-dic-2026 · MÁQUINA_14 · Rubén: «quiero imprimir en el lugar donde esté, en el local o en casa».
+# Lo lanza la base (fn_imprimir_html_encolar) al pulsar Local/Casa en la ficha técnica. Abre la hoja
+# con Chromium, saca el PDF y lo manda por Brevo a la Epson. Código de `trabajo`.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Fila de impresion_html_cola"
+        type: string
+        required: true
+
+concurrency:
+  group: imprimir-html-${{ github.event.inputs.id }}
+  cancel-in-progress: false
+
+jobs:
+  imprimir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Streatlab/binagre
+          ref: trabajo
+          token: ${{ secrets.GH_PAT }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Sacar el PDF y mandarlo a la Epson
+        env:
+          SUPABASE_URL: https://eryauogxcpbgdryeimdq.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IMPRIMIR_ID: ${{ github.event.inputs.id }}
+        run: npx tsx scripts/robot-ingesta/imprimir-html.ts
