@@ -96,7 +96,7 @@ jobs:
         run: |
           source /tmp/apunta.sh
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
-          (pip install --quiet "camoufox[geoip]" || pip install --quiet camoufox) > cam.log 2>&1 \
+          (pip install --quiet "camoufox[geoip]==0.5.9" || pip install --quiet "camoufox==0.5.9") > cam.log 2>&1 \
             || { apunta "fase_3_pip_ko" "$(tail -c 800 cam.log)"; exit 1; }
           python -m camoufox fetch >> cam.log 2>&1 \
             || { apunta "fase_3_fetch_ko" "$(tail -c 800 cam.log)"; exit 1; }
