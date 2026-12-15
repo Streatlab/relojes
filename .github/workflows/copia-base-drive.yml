@@ -1,0 +1,36 @@
+name: Copia diaria de la base a Drive
+
+# 15-dic-2026 · MÁQUINA_16 · Coste cero: el plan gratis de Supabase no hace copias.
+# Vuelca la base a un fichero comprimido en Drive (carpeta copias-base) y guarda las 7 últimas.
+# Solo LEE la base. Código de `trabajo` de Streatlab/binagre (scripts/copia-base-drive.ts).
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 3:30 Madrid en invierno (4:30 en verano)
+  workflow_dispatch:
+
+concurrency:
+  group: copia-base-drive
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Streatlab/binagre
+          ref: trabajo
+          token: ${{ secrets.GH_PAT }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm install --no-audit --no-fund
+      - name: Volcar y subir a Drive
+        env:
+          SUPABASE_URL: https://eryauogxcpbgdryeimdq.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+        run: npx tsx scripts/copia-base-drive.ts
